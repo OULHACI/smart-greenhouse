@@ -1,0 +1,33 @@
+CONTROLE AUTOMATIQUE — À LIRE
+==============================
+
+Le fichier monitor/controller.py est le contrôleur automatique Python.
+
+Il ne nécessite aucun capteur physique : il reçoit les valeurs produites par
+monitor/simulator.py via le broker MQTT Mosquitto.
+
+Pour le lancer, après démarrage de Mosquitto et Django :
+    py -m monitor.controller
+
+Puis, dans un autre terminal :
+    py -m monitor.simulator
+
+Règles et seuils :
+- Température > 15°C => ventilateur HIGH
+- Température < 15°C => ventilateur OFF
+- Humidité < 65% => humidificateur ON
+- Humidité > 70% => humidificateur OFF
+- Eau < 10 cm => arroseur ON
+- Eau >= 20 cm => arroseur OFF
+- Énergie < 80 Wh => lumière ON
+- Énergie > 120 Wh => lumière OFF
+
+Aux valeurs exactement égales aux seuils ou dans les zones intermédiaires non
+définies, le contrôleur conserve le dernier état. C'est volontaire : aucune
+règle supplémentaire n'est inventée.
+
+Le mode AUTO réactive les règles automatiques. Les modes ON/OFF sont manuels.
+Le mode HIGH est accepté uniquement pour le ventilateur.
+
+Attention : cette version est destinée à un usage local et pédagogique.
+Ne pas exposer le broker ni le serveur Django directement sur Internet.

@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Connexion | Smart Greenhouse</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body class="login-body">
+  <main class="login-layout">
+    <section class="login-brand">
+      <div class="brand brand-large">
+        <span class="brand-mark"><span>SG</span></span>
+        <span><strong>Smart Greenhouse</strong><small>CONTROL CENTER</small></span>
+      </div>
+      <div class="login-copy">
+        <p class="eyebrow light">ENVIRONMENTAL INTELLIGENCE</p>
+        <h1>La serre,<br>sous contrôle.</h1>
+        <p>Monitoring IoT, automatisation des équipements et simulation expérimentale dans une seule interface.</p>
+      </div>
+      <div class="login-meta"><span>PLATFORM 01</span><span>MQTT / DJANGO</span></div>
+    </section>
+
+    <section class="login-panel">
+      <form method="post" class="login-form">
+        {% csrf_token %}
+        <p class="section-kicker">ACCÈS OPÉRATEUR</p>
+        <h2>Connexion</h2>
+        {% if form.errors %}<div class="login-error">Nom d’utilisateur ou mot de passe incorrect.</div>{% endif %}
+        <label><span>Utilisateur</span><input type="text" name="username" autocomplete="username" required autofocus></label>
+        <label><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="login-button">Accéder au tableau de bord</button>
+        <p class="login-demo">ACCÈS DE DÉMONSTRATION<br><strong>admin</strong> / <strong>Greenhouse2026</strong></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

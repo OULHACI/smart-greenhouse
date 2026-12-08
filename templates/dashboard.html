@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smart Greenhouse | Centrale</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Accueil Smart Greenhouse">
+        <span class="brand-mark"><span>SG</span></span>
+        <span><strong>Smart Greenhouse</strong><small>Control Center</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Navigation principale">
+        <button class="nav-item active" data-tab="dashboard"><span class="nav-index">01</span><span>Tableau de bord</span></button>
+        <button class="nav-item" data-tab="devices"><span class="nav-index">02</span><span>Appareils</span></button>
+      </nav>
+      <div class="session-card">
+        <span class="status-dot"></span>
+        <div><strong>Session active</strong><small>{{ request.user.username }}</small></div>
+        <a class="logout-link" href="/logout/">Quitter</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SUPERVISION EN TEMPS RÉEL</p>
+          <h1 id="page-title">Tableau de bord</h1>
+        </div>
+        <div class="system-status"><span></span>Système connecté</div>
+      </header>
+
+      <section id="dashboard" class="view-section">
+        <div class="section-toolbar">
+          <div><p class="section-kicker">ENVIRONNEMENT</p><h2>Mesures du laboratoire</h2></div>
+          <button id="simulation-toggle" class="simulation-btn">Mettre la simulation en pause</button>
+        </div>
+
+        <div class="grid" id="readings"><article class="sensor-card loading-card">Chargement des mesures</article></div>
+
+        <div class="manual-panel">
+          <div class="panel-heading">
+            <div><p class="section-kicker">MODE EXPÉRIMENTAL</p><h3>Modifier les mesures</h3></div>
+            <span class="panel-state">MQTT</span>
+          </div>
+          <div class="manual-grid">
+            <label><span>Température</span><div class="input-unit"><input id="manual-temperature" type="number" min="-50" max="100" step="0.1" value="22"><b>°C</b></div></label>
+            <label><span>Humidité</span><div class="input-unit"><input id="manual-humidity" type="number" min="0" max="100" step="0.1" value="58"><b>%</b></div></label>
+            <label><span>Niveau d’eau</span><div class="input-unit"><input id="manual-water_level" type="number" min="0" max="200" step="0.1" value="8"><b>cm</b></div></label>
+            <label><span>Énergie solaire</span><div class="input-unit"><input id="manual-solar_energy" type="number" min="0" max="1000" step="0.1" value="65"><b>Wh</b></div></label>
+          </div>
+          <button id="apply-measures" class="primary-action">Appliquer les valeurs</button>
+        </div>
+      </section>
+
+      <section id="devices" class="view-section" hidden>
+        <div class="section-toolbar"><div><p class="section-kicker">AUTOMATION</p><h2>Contrôle des appareils</h2></div></div>
+        <div class="device-panel" id="device-list">Chargement des appareils</div>
+      </section>
+
+      <p id="message" class="status-message" aria-live="polite"></p>
+      <footer><span>GREENHOUSE CONTROL PLATFORM</span><span>LOCAL SYSTEM / MQTT</span></footer>
+    </main>
+  </div>
+  <script src="{% static 'app.js' %}"></script>
+</body>
+</html>
