@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
+from .simulation_service import apply_automation, set_simulation_active
 from .models import SensorReading, Device
 from .mqtt_client import publish_message
 
@@ -43,6 +44,7 @@ def set_sensor_value(request, sensor):
         return JsonResponse({"error": f"Value must be between {minimum} and {maximum}"}, status=400)
     SensorReading.objects.create(sensor=sensor, value=value, unit=unit)
     publish_message(f"greenhouse/sensors/{sensor}", {"value": value})
+    apply_automation()
     return JsonResponse({"sensor": sensor, "value": value, "unit": unit})
 
 @login_required
@@ -54,6 +56,7 @@ def set_simulation(request):
         active = bool(payload["active"])
     except (KeyError, TypeError, json.JSONDecodeError):
         return JsonResponse({"error": "Invalid simulation state"}, status=400)
+    set_simulation_active(active)
     publish_message("greenhouse/simulation/control", {"active": active})
     return JsonResponse({"active": active})
 
