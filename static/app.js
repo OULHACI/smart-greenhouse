@@ -65,4 +65,22 @@ $('#simulation-toggle').onclick=async()=>{
   }catch(err){$('#message').textContent='Impossible de modifier la simulation.'}
 }
 
+setInterval(async()=>{
+  if(!simulationActive) return;
+  const ranges={
+    temperature:[-1.2,1.2,-50,100],
+    humidity:[-3,3,0,100],
+    water_level:[-1.5,1.5,0,200],
+    solar_energy:[-8,8,0,1000]
+  };
+  try{
+    for(const [sensor,range] of Object.entries(ranges)){
+      const input=$('#manual-'+sensor);
+      const next=Number(input.value)+range[0]+Math.random()*(range[1]-range[0]);
+      input.value=Math.max(range[2],Math.min(range[3],next)).toFixed(1);
+      await getJSON(`/api/readings/${sensor}/set/`,{method:'POST',body:JSON.stringify({value:Number(input.value)})});
+    }
+  }catch(err){}
+},5000);
+
 refresh();setInterval(refresh,3000);
