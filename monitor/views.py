@@ -50,6 +50,39 @@ def set_sensor_value(request, sensor):
 @login_required
 @csrf_exempt
 @require_POST
+def set_readings(request):
+    allowed = {
+        "temperature": ("°C", -50, 100),
+        "humidity": ("%", 0, 100),
+        "water_level": ("cm", 0, 200),
+        "solar_energy": ("Wh", 0, 1000),
+    }
+    try:
+        payload = json.loads(request.body or b"{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+    values = {}
+    for sensor, (unit, minimum, maximum) in allowed.items():
+        if sensor not in payload:
+            return JsonResponse({"error": f"Missing {sensor}"}, status=400)
+        try:
+            value = float(payload[sensor])
+        except (TypeError, ValueError):
+            return JsonResponse({"error": f"Invalid {sensor}"}, status=400)
+        if value < minimum or value > maximum:
+            return JsonResponse({"error": f"Invalid range for {sensor}"}, status=400)
+        values[sensor] = (value, unit)
+
+    for sensor, (value, unit) in values.items():
+        SensorReading.objects.create(sensor=sensor, value=value, unit=unit)
+        publish_message(f"greenhouse/sensors/{sensor}", {"value": value})
+    apply_automation()
+    return JsonResponse({"values": {sensor: value_unit[0] for sensor, value_unit in values.items()}})
+
+@login_required
+@csrf_exempt
+@require_POST
 def set_simulation(request):
     try:
         payload = json.loads(request.body or b"{}")

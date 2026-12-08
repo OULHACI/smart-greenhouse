@@ -44,12 +44,13 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 
 $('#apply-measures').onclick=async()=>{
-  const sensors=['temperature','humidity','water_level','solar_energy'];
   try{
-    for(const sensor of sensors){
-      const value=Number($('#manual-'+sensor).value);
-      await getJSON(`/api/readings/${sensor}/set/`,{method:'POST',body:JSON.stringify({value})});
-    }
+    await getJSON('/api/readings/set/',{method:'POST',body:JSON.stringify({
+      temperature:Number($('#manual-temperature').value),
+      humidity:Number($('#manual-humidity').value),
+      water_level:Number($('#manual-water_level').value),
+      solar_energy:Number($('#manual-solar_energy').value)
+    })});
     $('#message').textContent='Mesures appliquées manuellement.';
     await refresh();
   }catch(err){$('#message').textContent='Valeur invalide ou API indisponible.'}
